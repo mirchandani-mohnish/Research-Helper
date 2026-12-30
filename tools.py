@@ -1,5 +1,7 @@
 import json
 from pathlib import Path
+from langgraph.types import interrupt
+
 
 RUNS = Path(__file__).parent / "runs"
 
@@ -25,6 +27,23 @@ def compare_to_baseline(run_id: str) -> dict:
             "diff": round(run[name] - base[name], 4),
         }
     return result
+
+def save_summary(run_id: str, text: str) -> str:
+    """Save the summary of a run's metrics comparison."""
+    if run_id not in list_runs():
+        return f"Error: {run_id} not found"
+
+    path = RUNS / run_id / "summary.md"
+    if path.exists():
+        return f"Error: {run_id} already has a summary. Nothing was saved."
+
+    answer = interrupt(f"Save this to runs/{run_id}/summary.md?\n\n{text}\n")
+    if answer != "y":
+        return "The user said no. Nothing was saved."
+
+    path.write_text(text)
+    return f"Saved to runs/{run_id}/summary.md"
+
 
 
 if __name__ == "__main__":
